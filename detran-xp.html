@@ -1,459 +1,2639 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Consulta Juntas Comerciais — Modo Híbrido</title>
+  <title>DETRAN XP — Retaguarda • K-Pixel Lab</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans (geométrica, limpa e pesada) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#FF6B00',
+              hover: '#FF7F24',
+              active: '#E05E00',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
+    /* ==========================================================================
+       IDENTIDADE VISUAL K-PIXEL LAB (DARK & LIGHT MODE)
+       ========================================================================== */
     :root {
-      --bg: #0a0a0a;
-      --card: #141414;
-      --border: #262626;
-      --accent: #FF6B00;
-      --accent-hover: #ff852d;
-      --text: #f5f5f5;
-      --muted: #9ca3af;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --brand: #FF6B00;
+      --brand-hover: #FF7F24;
+      --brand-glow: rgba(255, 107, 0, 0.34);
+      --brand-soft: rgba(255, 107, 0, 0.14);
+      --brand-border: rgba(255, 107, 0, 0.38);
+
+      /* Dark Mode (Padrão) */
+      --bg-page: #121212;
+      --bg-dots: rgba(255, 255, 255, 0.05);
+      --bg-card: #1E1E1E;
+      --bg-subcard: #262626;
+      --bg-subcard-hover: #2E2E2E;
+      --border-subtle: #2C2C2C;
+      --text-primary: #F8F9FA;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
+      --shadow-btn: 0 6px 18px rgba(255, 107, 0, 0.28);
+      --input-scheme: dark;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    html[data-theme="light"] {
+      /* Light Mode */
+      --bg-page: #F8F9FA;
+      --bg-dots: rgba(0, 0, 0, 0.04);
+      --bg-card: #FFFFFF;
+      --bg-subcard: #F3F4F6;
+      --bg-subcard-hover: #E9ECEF;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --shadow-card: 0 12px 32px rgba(17, 24, 39, 0.07), 0 2px 6px rgba(17, 24, 39, 0.04);
+      --shadow-btn: 0 6px 18px rgba(255, 107, 0, 0.22);
+      --input-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      background-color: var(--bg);
-      background-image: radial-gradient(#1f1f1f 1.2px, transparent 1.2px);
-      background-size: 16px 16px;
-      color: var(--text);
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dots) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      color: var(--text-primary);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 28px 16px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
     }
 
-    .container {
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+    .tabular {
+      font-variant-numeric: tabular-nums;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
+    /* Cards K-Pixel Lab */
+    .kp-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.18s ease;
+    }
+
+    .kp-subcard {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
       border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     }
 
-    h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 4px; }
-    h1 span { color: var(--accent); }
-    h2 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
-    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .full { grid-column: 1 / -1; }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    .kp-process-card:hover {
+      border-color: var(--brand-border);
+      transform: translateY(-2px);
     }
 
-    input, select {
-      width: 100%;
-      background: #0d0d0d;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    input:focus, select:focus { border-color: var(--accent); }
-
-    .row-estado { display: flex; gap: 8px; }
-    .row-estado select { flex: 1; }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      transition: background 0.2s, transform 0.1s, border-color 0.2s;
-    }
-    button:active { transform: scale(0.98); }
-
+    /* Botões Táteis */
     .btn-primary {
-      width: 100%;
-      background: var(--accent);
-      color: #000;
-      padding: 13px;
-      margin-top: 16px;
+      background: linear-gradient(180deg, #FF7A1A 0%, #FF6B00 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-sec {
-      background: #1f1f1f;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      white-space: nowrap;
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 22px var(--brand-glow);
     }
-    .btn-sec:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary:active {
+      transform: scale(0.95);
+      filter: brightness(0.96);
+    }
 
-    #resultado { display: none; }
+    .btn-secondary {
+      background-color: var(--bg-subcard);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background-color: var(--bg-subcard-hover);
+      border-color: var(--brand-border);
+    }
+    .btn-secondary:active {
+      transform: scale(0.95);
+    }
 
-    .badge {
-      display: inline-block;
-      padding: 5px 12px;
+    .btn-icon {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-icon:hover {
+      border-color: var(--brand-border);
+      transform: translateY(-1px);
+    }
+    .btn-icon:active {
+      transform: scale(0.95);
+    }
+
+    /* Chips de Serviço Digitado */
+    .service-chip {
+      background-color: var(--bg-subcard);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .service-chip:hover {
+      border-color: var(--brand-border);
+      color: var(--text-primary);
+    }
+    .service-chip.active {
+      background-color: var(--brand-soft);
+      color: var(--brand);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.16);
+    }
+
+    /* Filtros do Histórico */
+    .filter-pill {
+      background-color: var(--bg-subcard);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .filter-pill:hover {
+      border-color: var(--brand-border);
+      color: var(--text-primary);
+    }
+    .filter-pill.active {
+      background-color: var(--brand-soft);
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    /* Dropzone Upload JSON */
+    .drop-zone {
+      border: 2px dashed var(--border-subtle);
+      background-color: var(--bg-subcard);
+      border-radius: 16px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--brand);
+      background-color: var(--brand-soft);
+    }
+
+    /* Card clicável de Rendimento por Mês */
+    .month-perf-item {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+    .month-perf-item:hover {
+      border-color: var(--brand-border);
+      transform: translateY(-1px);
+    }
+    .month-perf-item.active {
+      border-color: var(--brand);
+      background-color: var(--brand-soft);
+    }
+
+    /* Input estilizado */
+    .kp-input {
+      background-color: var(--bg-subcard);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      color-scheme: var(--input-scheme);
+      transition: border-color 0.2s ease;
+    }
+    .kp-input:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    /* Animação Pop do Placar */
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.1); color: #FF8A33; }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: scorePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Animação Flutuante */
+    @keyframes floatXp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(0.85);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(-50%, -22px) scale(1.12);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -70px) scale(0.95);
+      }
+    }
+    .floating-xp {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #FF6B00;
+      text-shadow: 0 4px 14px rgba(255, 107, 0, 0.45);
+      animation: floatXp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      user-select: none;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    /* Barra de Progresso da Meta */
+    .goal-bar-fill {
+      background: linear-gradient(90deg, #FF6B00 0%, #FF9447 100%);
+      box-shadow: 0 0 14px rgba(255, 107, 0, 0.45);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .goal-card-achieved {
+      border-color: var(--brand) !important;
+      box-shadow: 0 0 0 1px var(--brand-border), 0 16px 40px rgba(255, 107, 0, 0.22) !important;
+    }
+
+    /* Toast discreto */
+    .kp-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      pointer-events: none;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--brand-border);
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      padding: 12px 18px;
+      z-index: 9998;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .kp-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Modal Comemorativo QUEM FEZ, FEZ!!! */
+    @keyframes modalBounce {
+      0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+      60% { opacity: 1; transform: scale(1.04) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .celebration-card {
+      animation: modalBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Scrollbar discreta */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
       border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 10px;
     }
-    .badge.pdf { background: rgba(34, 197, 94, 0.15); color: var(--ok); border: 1px solid var(--ok); }
-    .badge.mais_recente { background: rgba(245, 158, 11, 0.15); color: var(--warn); border: 1px solid var(--warn); }
-    .badge.erro { background: rgba(239, 68, 68, 0.15); color: var(--err); border: 1px solid var(--err); }
-    .badge.hibrido, .badge.info { background: rgba(255, 107, 0, 0.15); color: var(--accent); border: 1px solid var(--accent); }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--brand);
+    }
 
-    .msg-resultado { font-size: 0.95rem; line-height: 1.5; margin-bottom: 14px; color: #e5e7eb; }
+    .today-row {
+      background-color: var(--brand-soft);
+      border-radius: 12px;
+    }
 
-    .acoes-hibrido {
+    /* Grid alinhado para 6 colunas do Ranking Diário */
+    .ranking-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .acoes-hibrido button { padding: 12px 10px; font-size: 0.85rem; }
-
-    .pdf-frame {
-      width: 100%;
-      height: 520px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 12px;
-      background: #fff;
-    }
-
-    .hist-item {
-      display: flex;
-      justify-content: space-between;
+      grid-template-columns: minmax(112px, 1.85fr) repeat(4, minmax(32px, 0.65fr)) minmax(44px, 0.85fr);
+      gap: 4px;
       align-items: center;
-      gap: 10px;
-      padding: 12px;
-      background: #0d0d0d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .hist-info { font-size: 0.85rem; }
-    .hist-info strong { color: var(--accent); }
-    .hist-info span { color: var(--muted); display: block; font-size: 0.78rem; margin-top: 2px; }
-    .hist-acoes { display: flex; gap: 6px; align-items: center; }
-    .hist-acoes select { padding: 6px 8px; font-size: 0.78rem; width: auto; }
-    .hist-acoes button { padding: 6px 10px; font-size: 0.78rem; }
-
-    details {
-      margin-top: 14px;
-      background: #0d0d0d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-    }
-    summary { cursor: pointer; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    pre {
-      margin-top: 10px;
-      font-size: 0.76rem;
-      color: #d1d5db;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-
-    @media (max-width: 620px) {
-      .grid, .acoes-hibrido { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div class="card">
-      <h1>Consulta <span>Via Única</span></h1>
-      <p class="sub">Busca oculta automática para portais abertos e Modo Assistido instantâneo para portais com CAPTCHA.</p>
+<body class="antialiased selection:bg-brand selection:text-white">
 
-      <div class="grid">
-        <div class="full">
-          <label for="estado">Estado / Junta Comercial</label>
-          <div class="row-estado">
-            <select id="estado"></select>
-            <button type="button" class="btn-sec" id="btnAddEstado">+ Novo Estado</button>
-          </div>
-        </div>
+  <!-- Canvas Fullscreen para Explosão de Confetes -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[10001] hidden"></canvas>
 
-        <div class="full">
-          <label for="urlPortal">Link do Portal</label>
-          <input id="urlPortal" type="url" placeholder="https://..." />
-        </div>
+  <!-- Modal Comemorativo de Meta Batida -->
+  <div
+    id="celebrationModal"
+    class="fixed inset-0 z-[10000] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="celebrationTitle"
+  >
+    <div class="celebration-card kp-card max-w-md w-full p-7 sm:p-8 text-center relative overflow-hidden border-2 border-brand shadow-[0_24px_70px_rgba(255,107,0,0.4)]">
+      <div class="pointer-events-none absolute -top-20 -left-20 w-52 h-52 rounded-full opacity-25 blur-3xl bg-brand"></div>
+      <div class="pointer-events-none absolute -bottom-20 -right-20 w-52 h-52 rounded-full opacity-25 blur-3xl bg-brand"></div>
 
-        <div>
-          <label for="protocolo">Número de Protocolo</label>
-          <input id="protocolo" type="text" placeholder="Ex: 24/123456-7" />
+      <div class="relative z-10">
+        <div class="text-5xl sm:text-6xl mb-3 select-none tracking-wide">
+          🍾🥂👏🎉
         </div>
+        <div
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-3"
+          style="background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border);"
+        >
+          🏆 Meta da Retaguarda Batida!
+        </div>
+        <h2 id="celebrationTitle" class="text-3xl sm:text-4xl font-black tracking-tight text-brand leading-tight">
+          QUEM FEZ, FEZ!!!
+        </h2>
+        <p id="celebrationSubtitle" class="text-sm sm:text-base font-bold mt-3 leading-relaxed" style="color: var(--text-primary);">
+          Você bateu a meta diária de processos conferidos na Retaguarda! Mandou muito bem! 👏🎉
+        </p>
+        <p class="text-xs font-semibold mt-2" style="color: var(--text-secondary);">
+          Continue nesse ritmo ou celebre a missão cumprida hoje! 🥂
+        </p>
 
-        <div>
-          <label for="chave">Chave Aleatória</label>
-          <input id="chave" type="text" placeholder="Digite a chave do documento" />
-        </div>
+        <button
+          id="closeCelebrationBtn"
+          type="button"
+          class="btn-primary w-full mt-6 py-3.5 px-6 text-sm sm:text-base font-black uppercase tracking-wide"
+        >
+          Bora pra cima! 🚀
+        </button>
       </div>
-
-      <button class="btn-primary" id="btnPesquisar">Pesquisar</button>
-    </div>
-
-    <div class="card" id="resultado">
-      <div id="badgeStatus" class="badge"></div>
-      <div id="msgResultado" class="msg-resultado"></div>
-      <div id="areaAcao"></div>
-      <details id="boxDebug" style="display:none;">
-        <summary>Ver detalhes do retorno</summary>
-        <pre id="textoDebug"></pre>
-      </details>
-    </div>
-
-    <div class="card" id="cardHistorico" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0;">Histórico de Consultas</h2>
-        <button type="button" class="btn-sec" id="btnLimparHist" style="padding:6px 10px; font-size:0.78rem;">Limpar</button>
-      </div>
-      <div id="listaHistorico"></div>
     </div>
   </div>
 
+  <!-- Modal Completo de Upload / Backup (Migração de Site & Relatórios) -->
+  <div
+    id="dataModal"
+    class="fixed inset-0 z-[10000] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dataModalTitle"
+  >
+    <div class="kp-card max-w-lg w-full p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-start justify-between gap-3 mb-5">
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-widest text-brand">Migração &amp; Segurança</span>
+          <h2 id="dataModalTitle" class="text-xl font-black tracking-tight mt-0.5">
+            Upload / Backup de Dados
+          </h2>
+          <p class="text-xs font-medium mt-1" style="color: var(--text-secondary);">
+            Leve seu histórico para outro site/domínio, faça backup em JSON ou exporte planilhas para o Excel.
+          </p>
+        </div>
+        <button
+          id="closeDataModalBtn"
+          type="button"
+          class="btn-secondary w-9 h-9 flex items-center justify-center text-sm font-black shrink-0"
+          aria-label="Fechar modal de Upload e Backup"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Área de Upload (Drag & Drop ou Clique) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-xs sm:text-sm font-extrabold">Fazer Upload de Backup (.json)</h3>
+            <div class="flex items-center gap-3 text-xs font-bold" style="color: var(--text-secondary);">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="importMode" value="merge" checked class="accent-[#FF6B00]" />
+                <span>Mesclar</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="importMode" value="replace" class="accent-[#FF6B00]" />
+                <span>Substituir tudo</span>
+              </label>
+            </div>
+          </div>
+
+          <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
+          <div id="dropZone" class="drop-zone p-6 text-center">
+            <div
+              class="w-11 h-11 rounded-2xl mx-auto mb-2.5 flex items-center justify-center"
+              style="background: var(--brand-soft); color: var(--brand);"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="text-xs sm:text-sm font-extrabold">
+              Arraste seu arquivo <span class="text-brand">.json</span> aqui ou clique para selecionar
+            </p>
+            <p class="text-[11px] font-medium mt-1" style="color: var(--text-muted);">
+              Aceita backup completo ou lista de registros &bull; Evita duplicatas ao mesclar
+            </p>
+          </div>
+        </div>
+
+        <!-- Botões de Download: Backup JSON e Relatório CSV -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="btn-primary py-3 px-4 text-xs sm:text-sm font-black flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Baixar Backup (.json)</span>
+          </button>
+
+          <button
+            id="exportCsvBtn"
+            type="button"
+            class="btn-secondary py-3 px-4 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+            </svg>
+            <span>Exportar Mês (.csv)</span>
+          </button>
+        </div>
+
+        <!-- Restauração Rápida dos 7 dias (25/11 a 04/12/2026) -->
+        <div class="kp-subcard p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-xs font-extrabold">Histórico Pronto (25/11 a 04/12/2026)</h3>
+            <p class="text-[11px] font-medium mt-0.5 leading-snug" style="color: var(--text-secondary);">
+              Carrega os 7 dias já registrados (Nov: 235 XP &bull; Dez: 287 XP) no site novo com um clique.
+            </p>
+          </div>
+          <button
+            id="restoreSnapshotBtn"
+            type="button"
+            class="btn-secondary px-3.5 py-2 text-[11px] font-extrabold whitespace-nowrap shrink-0"
+          >
+            Carregar 7 dias
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação Personalizado (substitui confirm() nativo) -->
+  <div
+    id="confirmModal"
+    class="fixed inset-0 z-[10002] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmModalTitle"
+  >
+    <div class="kp-card max-w-sm w-full p-6 space-y-4">
+      <div>
+        <h3 id="confirmModalTitle" class="text-base font-black tracking-tight">Confirmar ação</h3>
+        <p id="confirmModalMessage" class="text-xs sm:text-sm font-medium mt-1.5 leading-relaxed" style="color: var(--text-secondary);"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="confirmCancelBtn" type="button" class="btn-secondary px-4 py-2 text-xs font-extrabold">
+          Cancelar
+        </button>
+        <button id="confirmOkBtn" type="button" class="btn-primary px-4 py-2 text-xs font-black">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CABEÇALHO
+       ======================================================================== -->
+  <header class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-4">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <!-- Marca K-Pixel Lab / DETRAN XP -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-brand text-white flex items-center justify-center font-black text-xl tracking-tight shadow-[0_8px_22px_rgba(255,107,0,0.4)] select-none shrink-0">
+          XP
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-2xl font-black tracking-tight leading-none">
+              DETRAN <span class="text-brand">XP</span>
+            </h1>
+            <span
+              class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider"
+              style="background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border);"
+            >
+              Retaguarda
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-medium mt-1" style="color: var(--text-secondary);">
+            Central de Processos da Retaguarda &bull; K-Pixel Lab
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles do Cabeçalho -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="kp-card px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 rounded-2xl">
+          <svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          <span id="todayLabel" class="capitalize"></span>
+        </div>
+
+        <!-- Botão Copiar Resumo -->
+        <button
+          id="copySummaryBtn"
+          type="button"
+          class="btn-icon h-10 sm:h-11 px-3.5 flex items-center justify-center gap-1.5 text-xs font-extrabold"
+          title="Copiar resumo produtivo de hoje"
+          aria-label="Copiar resumo do dia"
+        >
+          <svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span class="hidden sm:inline">Copiar Resumo</span>
+        </button>
+
+        <!-- Botão em destaque Upload / Backup -->
+        <button
+          id="openDataModalBtn"
+          type="button"
+          class="btn-primary h-10 sm:h-11 px-3.5 sm:px-4 flex items-center justify-center gap-1.5 text-xs font-black"
+          title="Upload de JSON, Backup e Exportação CSV"
+          aria-label="Abrir Upload e Backup"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Upload / Backup</span>
+        </button>
+
+        <!-- Botão Som -->
+        <button
+          id="soundToggle"
+          type="button"
+          class="btn-icon w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center"
+          title="Ligar/Desligar efeitos sonoros"
+          aria-label="Alternar efeitos sonoros"
+        ></button>
+
+        <!-- Botão Tema Claro/Escuro -->
+        <button
+          id="themeToggle"
+          type="button"
+          class="btn-icon w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center"
+          title="Alternar tema Claro/Escuro"
+          aria-label="Alternar tema Claro ou Escuro"
+        ></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       CONTEÚDO PRINCIPAL
+       ======================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-12 space-y-6">
+
+    <!-- HERO: Pontuação de Hoje + Barra de Meta de Conferidos + Mini-Cards Simétricos -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <!-- Card Principal de Pontuação e Meta -->
+      <div id="heroScoreCard" class="kp-card p-6 sm:p-7 lg:col-span-7 flex flex-col justify-between relative overflow-hidden">
+        <div
+          class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full opacity-20 blur-3xl"
+          style="background: #FF6B00;"
+        ></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-widest text-brand">
+                <span class="w-2 h-2 rounded-full bg-brand animate-pulse"></span>
+                Pontuação de Hoje
+              </span>
+              <span
+                id="streakBadge"
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular"
+                style="background: var(--bg-subcard); color: var(--text-secondary); border: 1px solid var(--border-subtle);"
+              >
+                🔥 0 dias de meta
+              </span>
+            </div>
+            <span
+              id="goalStatusBadge"
+              class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide"
+              style="background: var(--bg-subcard); color: var(--text-secondary); border: 1px solid var(--border-subtle);"
+            >
+              Retaguarda em ação
+            </span>
+          </div>
+
+          <div class="mt-3 flex items-baseline gap-2.5">
+            <div id="todayScore" class="text-6xl sm:text-7xl font-black tracking-tighter leading-none tabular">
+              0
+            </div>
+            <span class="text-xl sm:text-2xl font-extrabold text-brand">XP</span>
+          </div>
+        </div>
+
+        <!-- Barra de Meta Diária de Processos Conferidos -->
+        <div class="mt-6 relative z-10">
+          <div class="flex items-center justify-between gap-2 flex-wrap text-xs font-bold mb-2">
+            <span id="goalProgressText" class="tabular" style="color: var(--text-secondary);">
+              0 / 50 processos conferidos hoje
+            </span>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="editGoalBtn"
+                type="button"
+                class="text-xs font-extrabold text-brand hover:underline cursor-pointer"
+              >
+                Editar meta
+              </button>
+
+              <div id="goalEditor" class="hidden items-center gap-1.5">
+                <input
+                  id="goalInput"
+                  type="number"
+                  min="1"
+                  max="999"
+                  class="kp-input w-16 px-2 py-1 text-xs font-extrabold tabular text-center"
+                  aria-label="Nova meta diária de processos conferidos"
+                />
+                <button
+                  id="saveGoalBtn"
+                  type="button"
+                  class="btn-primary px-2.5 py-1 text-[11px] font-black rounded-lg"
+                >
+                  Salvar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full h-3.5 rounded-full overflow-hidden p-0.5" style="background-color: var(--bg-subcard); border: 1px solid var(--border-subtle);">
+            <div id="goalBarFill" class="goal-bar-fill h-full rounded-full" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade Simétrica de Estatísticas Rápidas (4 diários + faixa XP do Mês) -->
+      <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+        <div class="kp-card p-4 flex flex-col justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Conferidos Hoje</span>
+          <strong id="todayConferidos" class="text-2xl sm:text-3xl font-black tabular mt-1.5 leading-none text-brand">0</strong>
+          <span class="text-[11px] font-medium mt-1.5" style="color: var(--text-secondary);">contam na meta</span>
+        </div>
+
+        <div class="kp-card p-4 flex flex-col justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Digitados Hoje</span>
+          <strong id="todayDigitados" class="text-2xl sm:text-3xl font-black tabular mt-1.5 leading-none">0</strong>
+          <span class="text-[11px] font-medium mt-1.5" style="color: var(--text-secondary);">somam apenas XP</span>
+        </div>
+
+        <div class="kp-card p-4 flex flex-col justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Supervisão Hoje</span>
+          <strong id="todaySupervisao" class="text-2xl sm:text-3xl font-black tabular mt-1.5 leading-none">0</strong>
+          <span class="text-[11px] font-medium mt-1.5" style="color: var(--text-secondary);">+1 XP &bull; sem meta</span>
+        </div>
+
+        <div class="kp-card p-4 flex flex-col justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Devolvidos Hoje</span>
+          <strong id="todayDevolvidos" class="text-2xl sm:text-3xl font-black tabular mt-1.5 leading-none">0</strong>
+          <span class="text-[11px] font-medium mt-1.5" style="color: var(--text-secondary);">sem pontuação</span>
+        </div>
+
+        <div class="kp-card px-4 py-3 col-span-2 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">XP no Mês</span>
+            <span id="currentMonthName" class="text-xs font-semibold capitalize" style="color: var(--text-secondary);">mês atual</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <strong id="monthScore" class="text-2xl sm:text-3xl font-black tabular leading-none text-brand">0</strong>
+            <span class="text-xs font-extrabold text-brand">XP</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CARDS DE REGISTRO RÁPIDO — CONFERÊNCIA DE PROCESSOS
+         ====================================================================== -->
+    <section class="space-y-4">
+      <div class="px-1">
+        <h2 class="text-lg sm:text-xl font-black tracking-tight">Conferência de Processos</h2>
+        <p class="text-xs sm:text-sm font-medium mt-0.5" style="color: var(--text-secondary);">
+          Cada processo conferido na Retaguarda soma <strong class="text-brand">+1 na meta diária</strong> e seus respectivos pontos de XP.
+        </p>
+      </div>
+
+      <!-- Grade dos 5 Tipos de Conferência -->
+      <div id="conferenciaGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- ======================================================================
+         OUTRAS ATIVIDADES DA RETAGUARDA (DIGITADO, SUPERVISÃO, DEVOLVIDO)
+         ====================================================================== -->
+    <section class="space-y-4">
+      <div class="px-1">
+        <h2 class="text-lg sm:text-xl font-black tracking-tight">Outras Atividades da Retaguarda</h2>
+        <p class="text-xs sm:text-sm font-medium mt-0.5" style="color: var(--text-secondary);">
+          Registros complementares que não alteram a meta de processos conferidos.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Card 1: Processo Digitado (Apenas XP) -->
+        <article class="kp-card kp-process-card p-5 flex flex-col justify-between gap-4 lg:col-span-6">
+          <div>
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                  style="background: var(--brand-soft); color: var(--brand);"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <rect x="2" y="5" width="20" height="14" rx="3" />
+                    <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M10 13h4" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-base font-black tracking-tight leading-snug">
+                    Processo Digitado
+                  </h3>
+                  <p class="text-xs font-medium mt-0.5" style="color: var(--text-secondary);">
+                    Selecione o serviço digitado. Não entra na meta.
+                  </p>
+                </div>
+              </div>
+              <span
+                class="px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider shrink-0"
+                style="background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border);"
+              >
+                Apenas XP
+              </span>
+            </div>
+
+            <!-- Chips de seleção do serviço digitado -->
+            <div id="digitadoServices" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4"></div>
+          </div>
+
+          <!-- Botões de Ação do Digitado -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              id="btnDigitadoNormal"
+              type="button"
+              class="btn-primary py-2.5 px-3.5 text-xs sm:text-sm font-black tabular flex items-center justify-center gap-1.5"
+            >
+              <span>Registrar</span>
+              <span id="btnDigitadoNormalPts">+1 XP</span>
+            </button>
+            <button
+              id="btnDigitadoOutro"
+              type="button"
+              class="btn-secondary py-2.5 px-3.5 text-xs sm:text-sm font-extrabold tabular flex items-center justify-center gap-1.5"
+            >
+              <span>Outro estado</span>
+              <span id="btnDigitadoOutroPts" class="text-brand font-black">+2 XP</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 2: Supervisão (+1 XP, Apenas XP) -->
+        <article class="kp-card kp-process-card p-5 flex flex-col justify-between gap-4 lg:col-span-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div
+                class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                style="background: var(--brand-soft); color: var(--brand);"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7" r="4" />
+                  <polyline points="17 11 19 13 23 9" />
+                </svg>
+              </div>
+              <span
+                class="px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider shrink-0"
+                style="background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border);"
+              >
+                +1 XP
+              </span>
+            </div>
+
+            <h3 class="text-base font-black tracking-tight mt-3 leading-snug">
+              Supervisão
+            </h3>
+            <p class="text-xs font-medium mt-1 leading-relaxed" style="color: var(--text-secondary);">
+              Encaminhado à supervisão. Soma +1 XP e não conta na meta.
+            </p>
+          </div>
+
+          <button
+            id="btnSupervisao"
+            type="button"
+            class="btn-primary w-full py-2.5 px-4 text-xs sm:text-sm font-black tabular flex items-center justify-center gap-1.5"
+          >
+            <span>+1 XP</span>
+            <span>Supervisão</span>
+          </button>
+        </article>
+
+        <!-- Card 3: Processo Devolvido (0 XP) -->
+        <article class="kp-card kp-process-card p-5 flex flex-col justify-between gap-4 lg:col-span-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div
+                class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                style="background: var(--bg-subcard); color: var(--text-secondary); border: 1px solid var(--border-subtle);"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                  <path d="M9 14L4 9l5-5" />
+                  <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                </svg>
+              </div>
+              <span
+                class="px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider shrink-0"
+                style="background: var(--bg-subcard); color: var(--text-muted); border: 1px solid var(--border-subtle);"
+              >
+                0 XP
+              </span>
+            </div>
+
+            <h3 class="text-base font-black tracking-tight mt-3 leading-snug">
+              Processo Devolvido
+            </h3>
+            <p class="text-xs font-medium mt-1 leading-relaxed" style="color: var(--text-secondary);">
+              Devolvido ao despachante por pendência. Sem pontuação.
+            </p>
+          </div>
+
+          <button
+            id="btnDevolvido"
+            type="button"
+            class="btn-secondary w-full py-2.5 px-4 text-xs sm:text-sm font-black flex items-center justify-center gap-1.5"
+          >
+            <span>↩</span>
+            <span>Registrar devolução</span>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         RANKING DIÁRIO & RESUMO MENSAL
+         ====================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+      <!-- Ranking Diário -->
+      <div class="kp-card p-5 sm:p-6 flex flex-col">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-black tracking-tight flex items-center gap-2">
+              <span>🏆</span> Ranking Diário
+            </h2>
+            <p class="text-xs font-medium mt-0.5" style="color: var(--text-secondary);">
+              Melhores dias da Retaguarda ordenados por XP. 🏆 indica meta batida.
+            </p>
+          </div>
+          <span id="totalDaysBadge" class="px-2.5 py-1 rounded-xl text-xs font-bold tabular" style="background: var(--bg-subcard); color: var(--text-secondary);">
+            0 dias
+          </span>
+        </div>
+
+        <div id="dailyRanking" class="flex-1 overflow-y-auto max-h-[400px] custom-scroll pr-1"></div>
+      </div>
+
+      <!-- Resumo do Mês -->
+      <div id="monthlySummaryCard" class="kp-card p-5 sm:p-6 flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-black tracking-tight flex items-center gap-2">
+              <span>📊</span> Resumo do Mês
+            </h2>
+            <p class="text-xs font-medium mt-0.5" style="color: var(--text-secondary);">
+              Produtividade consolidada da Retaguarda por período.
+            </p>
+          </div>
+          <input
+            type="month"
+            id="monthPicker"
+            class="kp-input px-3 py-2 text-xs sm:text-sm font-bold cursor-pointer"
+            aria-label="Selecionar mês"
+          />
+        </div>
+
+        <!-- Placar Grande do Mês -->
+        <div class="kp-subcard p-4 sm:p-5 mb-4 space-y-3">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Total do Período</span>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="selectedMonthScore" class="text-3xl sm:text-4xl font-black text-brand tabular leading-none">0</span>
+                <span class="text-sm font-extrabold text-brand">XP</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 text-right">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Média Conf./Dia</span>
+                <div id="monthStatAvgConf" class="text-xl font-black tabular leading-tight mt-0.5 text-brand">0</div>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Dias Trabalhados</span>
+                <div id="monthStatDays" class="text-xl font-black tabular leading-tight mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
+            <div class="px-2 py-2 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+              <div id="monthStatConf" class="text-base sm:text-lg font-black tabular leading-tight text-brand">0</div>
+              <div class="text-[10px] font-bold uppercase mt-0.5" style="color: var(--text-muted);">Conferidos</div>
+            </div>
+            <div class="px-2 py-2 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+              <div id="monthStatDig" class="text-base sm:text-lg font-black tabular leading-tight">0</div>
+              <div class="text-[10px] font-bold uppercase mt-0.5" style="color: var(--text-muted);">Digitados</div>
+            </div>
+            <div class="px-2 py-2 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+              <div id="monthStatSup" class="text-base sm:text-lg font-black tabular leading-tight">0</div>
+              <div class="text-[10px] font-bold uppercase mt-0.5" style="color: var(--text-muted);">Supervisão</div>
+            </div>
+            <div class="px-2 py-2 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+              <div id="monthStatDev" class="text-base sm:text-lg font-black tabular leading-tight">0</div>
+              <div class="text-[10px] font-bold uppercase mt-0.5" style="color: var(--text-muted);">Devolvidos</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detalhamento por Tipo, Serviços Digitados e Dias -->
+        <div id="monthDetails" class="flex-1 overflow-y-auto max-h-[260px] custom-scroll pr-1 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         RENDIMENTO POR MÊS (VISÃO DE TODOS OS MESES)
+         ====================================================================== -->
+    <section class="kp-card p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-black tracking-tight flex items-center gap-2">
+            <span>📅</span> Rendimento por Mês
+          </h2>
+          <p class="text-xs font-medium mt-0.5" style="color: var(--text-secondary);">
+            Compare sua produtividade mensal. Toque em qualquer mês para abrir o detalhamento no Resumo do Mês.
+          </p>
+        </div>
+        <span id="totalMonthsBadge" class="px-2.5 py-1 rounded-xl text-xs font-bold tabular self-start sm:self-auto" style="background: var(--bg-subcard); color: var(--text-secondary);">
+          0 meses
+        </span>
+      </div>
+
+      <div id="monthlyPerformanceList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ======================================================================
+         ÚLTIMOS LANÇAMENTOS & DESFAZER
+         ====================================================================== -->
+    <section class="kp-card p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-black tracking-tight">Últimos Lançamentos</h2>
+          <p class="text-xs font-medium mt-0.5" style="color: var(--text-secondary);">
+            Filtre por categoria, remova um item específico ou use <strong class="text-brand">Ctrl+Z</strong> para desfazer o último.
+          </p>
+        </div>
+
+        <button
+          id="undoBtn"
+          type="button"
+          class="btn-secondary px-4 py-2.5 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shrink-0"
+        >
+          <span>↶</span>
+          <span>Desfazer último</span>
+        </button>
+      </div>
+
+      <!-- Abas Compactas de Filtro -->
+      <div id="historyFilters" class="flex items-center gap-1.5 flex-wrap mb-3.5">
+        <button type="button" class="filter-pill active px-3 py-1.5 text-xs font-extrabold" data-filter="all">Todos</button>
+        <button type="button" class="filter-pill px-3 py-1.5 text-xs font-extrabold" data-filter="conferido">Conferidos</button>
+        <button type="button" class="filter-pill px-3 py-1.5 text-xs font-extrabold" data-filter="digitado">Digitados</button>
+        <button type="button" class="filter-pill px-3 py-1.5 text-xs font-extrabold" data-filter="supervisao">Supervisão</button>
+        <button type="button" class="filter-pill px-3 py-1.5 text-xs font-extrabold" data-filter="devolvido">Devolvidos</button>
+      </div>
+
+      <div id="historyList" class="overflow-y-auto max-h-[300px] custom-scroll pr-1"></div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="max-w-6xl mx-auto px-4 pb-10 text-center">
+    <p class="text-xs font-medium" style="color: var(--text-muted);">
+      DETRAN XP &bull; Retaguarda &bull; Identidade Visual K-Pixel Lab &bull; Dados salvos automaticamente neste navegador.
+    </p>
+  </footer>
+
+  <!-- Toast Discreto -->
+  <div id="toast" class="kp-toast flex items-center gap-2.5 text-xs sm:text-sm font-bold" role="status" aria-live="polite">
+    <span class="w-2.5 h-2.5 rounded-full bg-brand shrink-0"></span>
+    <span id="toastMsg">Ação realizada</span>
+  </div>
+
+  <!-- ========================================================================
+       LÓGICA DO APLICATIVO (JAVASCRIPT)
+       ======================================================================== -->
   <script>
-    const PADRAO = [
-      {
-        sigla: 'MG — JUCEMG',
-        url: 'https://portalservicos.jucemg.mg.gov.br/Portal/pages/imagemProcesso/validacaoDownloadViaUnica.jsf'
-      }
-    ];
+    (() => {
+      // ======================================================================
+      // 1. CONFIGURAÇÕES E CATÁLOGOS
+      // ======================================================================
+      const STORAGE_KEY = 'detran_xp_records_v1';
+      const GOAL_KEY = 'detran_xp_daily_goal';
+      const THEME_KEY = 'detran_xp_theme';
+      const SOUND_KEY = 'detran_xp_sound';
 
-    let estados = JSON.parse(localStorage.getItem('juntas_estados') || 'null') || PADRAO;
-    let historico = JSON.parse(localStorage.getItem('juntas_historico') || '[]');
-
-    const selEstado = document.getElementById('estado');
-    const inpUrl = document.getElementById('urlPortal');
-    const inpProto = document.getElementById('protocolo');
-    const inpChave = document.getElementById('chave');
-    const btnPesq = document.getElementById('btnPesquisar');
-    const cardRes = document.getElementById('resultado');
-    const badge = document.getElementById('badgeStatus');
-    const msgRes = document.getElementById('msgResultado');
-    const areaAcao = document.getElementById('areaAcao');
-    const boxDebug = document.getElementById('boxDebug');
-    const textoDebug = document.getElementById('textoDebug');
-
-    function renderEstados(idx = 0) {
-      selEstado.innerHTML = '';
-      estados.forEach((item, i) => {
-        const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = item.sigla;
-        selEstado.appendChild(opt);
-      });
-      selEstado.value = idx;
-      inpUrl.value = estados[idx]?.url || '';
-    }
-
-    selEstado.addEventListener('change', () => {
-      inpUrl.value = estados[selEstado.value]?.url || '';
-    });
-
-    document.getElementById('btnAddEstado').addEventListener('click', () => {
-      const sigla = prompt('Nome do Estado / Junta (ex: SP — JUCESP):');
-      if (!sigla) return;
-      const url = prompt('Cole o link de validação desse estado:');
-      if (!url) return;
-      estados.push({ sigla: sigla.trim(), url: url.trim() });
-      localStorage.setItem('juntas_estados', JSON.stringify(estados));
-      renderEstados(estados.length - 1);
-    });
-
-    function copiarTexto(texto, botao, labelOriginal) {
-      navigator.clipboard.writeText(texto).then(() => {
-        if (botao) {
-          botao.textContent = '✓ Copiado!';
-          setTimeout(() => { botao.textContent = labelOriginal; }, 1600);
+      // Processos de Conferência (somam +1 na meta de conferidos + XP)
+      const CONFERENCIA_TYPES = [
+        {
+          id: 'normal',
+          name: 'Processo Normal',
+          desc: 'Conferência padrão sem PJ ou procuração.',
+          points: 1,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 14l2 2 4-4"/></svg>`
+        },
+        {
+          id: 'onepj',
+          name: '1 Parte PJ ou Procuração',
+          desc: 'Uma parte CNPJ ou procuração no processo.',
+          points: 2,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01M9 13h.01M9 17h.01"/></svg>`
+        },
+        {
+          id: 'twopj',
+          name: '2 Partes PJ ou 2 Procurações',
+          desc: 'Ambas as partes CNPJ ou duas procurações.',
+          points: 3,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M2 21h20"/><path d="M4 21V6l6-3v18"/><path d="M14 21V6l6-3v18"/><path d="M7 9h.01M7 13h.01M17 9h.01M17 13h.01"/></svg>`
+        },
+        {
+          id: 'leilao',
+          name: 'Leilão',
+          desc: 'Conferência de veículo oriundo de leilão.',
+          points: 4,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-3 3-6-6 3-3z"/><path d="M11.5 6.5l-7 7a2.12 2.12 0 0 0 3 3l7-7"/><path d="M3 21h10"/></svg>`
+        },
+        {
+          id: 'decisao',
+          name: 'Inventário ou Judicial',
+          desc: 'Transferência por inventário ou ordem judicial.',
+          points: 5,
+          icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 7h4l-2-7z"/><path d="M19 7l-2 7h4l-2-7z"/><path d="M8 21h8"/></svg>`
         }
-      });
-    }
+      ];
 
-    function abrirJanelaLateral(url) {
-      const w = Math.min(960, Math.floor(screen.width * 0.62));
-      const h = Math.floor(screen.height * 0.88);
-      const left = screen.width - w - 20;
-      window.open(url, 'portal_junta', `width=${w},height=${h},left=${left},top=30,resizable=yes,scrollbars=yes`);
-    }
+      // Serviços selecionáveis para Processo Digitado (Apenas XP)
+      const DIGITADO_SERVICES = [
+        { id: 'transferencia', label: 'Transferência', points: 1 },
+        { id: 'alteracao', label: 'Alteração de dados', points: 1 },
+        { id: 'primeiro_emplacamento', label: '1º Emplacamento', points: 1 },
+        { id: 'segunda_via_crv', label: '2ª Via CRV', points: 2 },
+        { id: 'baixa', label: 'Baixa', points: 2 }
+      ];
 
-    function salvarHistorico(estadoNome, url, protocolo, chave, statusInicial) {
-      historico.unshift({
-        id: Date.now(),
-        estado: estadoNome,
-        url,
-        protocolo,
-        chave,
-        status: statusInicial,
-        data: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-      });
-      historico = historico.slice(0, 20);
-      localStorage.setItem('juntas_historico', JSON.stringify(historico));
-      renderHistorico();
-    }
+      // ======================================================================
+      // 2. ESTADO DA APLICAÇÃO
+      // ======================================================================
+      let records = loadRecords();
+      let dailyGoal = loadGoal();
+      let selectedServiceId = DIGITADO_SERVICES[0].id;
+      let historyFilter = 'all';
+      let soundEnabled = loadPreference(SOUND_KEY, 'on') === 'on';
+      let currentTheme = loadPreference(THEME_KEY, 'dark');
+      let audioCtx = null;
+      let toastTimer = null;
+      let confettiAnimId = null;
+      let confirmCallback = null;
 
-    function renderHistorico() {
-      const card = document.getElementById('cardHistorico');
-      const lista = document.getElementById('listaHistorico');
-      if (!historico.length) { card.style.display = 'none'; return; }
-      card.style.display = 'block';
-      lista.innerHTML = '';
+      const $ = (id) => document.getElementById(id);
 
-      historico.forEach((item, idx) => {
-        const div = document.createElement('div');
-        div.className = 'hist-item';
-        div.innerHTML = `
-          <div class="hist-info">
-            <strong>${item.estado}</strong> • Prot: ${item.protocolo}
-            <span>Chave: ${item.chave} • ${item.data}</span>
-          </div>
-          <div class="hist-acoes">
-            <select data-idx="${idx}">
-              <option value="Pendente" ${item.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
-              <option value="Contrato Atual" ${item.status === 'Contrato Atual' ? 'selected' : ''}>Contrato Atual</option>
-              <option value="Mais Recente" ${item.status === 'Mais Recente' ? 'selected' : ''}>Mais Recente</option>
-            </select>
-            <button type="button" class="btn-sec" data-copy="${item.protocolo}">Prot.</button>
-            <button type="button" class="btn-sec" data-copy="${item.chave}">Chave</button>
-          </div>
-        `;
-        lista.appendChild(div);
-      });
-
-      lista.querySelectorAll('select').forEach(sel => {
-        sel.addEventListener('change', (e) => {
-          historico[e.target.dataset.idx].status = e.target.value;
-          localStorage.setItem('juntas_historico', JSON.stringify(historico));
-        });
-      });
-
-      lista.querySelectorAll('button[data-copy]').forEach(btn => {
-        btn.addEventListener('click', () => copiarTexto(btn.dataset.copy, btn, btn.textContent));
-      });
-    }
-
-    document.getElementById('btnLimparHist').addEventListener('click', () => {
-      historico = [];
-      localStorage.removeItem('juntas_historico');
-      renderHistorico();
-    });
-
-    btnPesq.addEventListener('click', async () => {
-      const url = inpUrl.value.trim();
-      const protocolo = inpProto.value.trim();
-      const chave = inpChave.value.trim();
-      const estadoNome = estados[selEstado.value]?.sigla || 'Portal';
-
-      if (!url || !protocolo || !chave) {
-        alert('Preencha o Link, o Número de Protocolo e a Chave Aleatória.');
-        return;
+      // ======================================================================
+      // 3. PERSISTÊNCIA (LOCALSTORAGE)
+      // ======================================================================
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
       }
 
-      btnPesq.disabled = true;
-      btnPesq.textContent = 'Consultando...';
-      cardRes.style.display = 'none';
-      areaAcao.innerHTML = '';
-      boxDebug.style.display = 'none';
+      function saveRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch {
+          showToast('Não foi possível salvar no navegador.');
+        }
+      }
 
-      try {
-        const resp = await fetch('/api/consultar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, protocolo, chave })
+      function loadGoal() {
+        try {
+          const val = parseInt(localStorage.getItem(GOAL_KEY), 10);
+          return Number.isFinite(val) && val >= 1 && val <= 999 ? val : 50;
+        } catch {
+          return 50;
+        }
+      }
+
+      function saveGoal(val) {
+        dailyGoal = Math.max(1, Math.min(999, Math.round(val)));
+        try {
+          localStorage.setItem(GOAL_KEY, String(dailyGoal));
+        } catch {
+          // ignora erro de armazenamento
+        }
+      }
+
+      function loadPreference(key, fallback) {
+        try {
+          return localStorage.getItem(key) || fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function savePreference(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch {
+          // ignora erro
+        }
+      }
+
+      // ======================================================================
+      // 4. UTILITÁRIOS DE DATA, CLASSIFICAÇÃO E MODAIS
+      // ======================================================================
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getCurrentMonthKey() {
+        return getTodayKey().slice(0, 7);
+      }
+
+      function formatDateBR(dateStr) {
+        if (!dateStr) return '--/--/----';
+        const d = new Date(`${dateStr}T12:00:00`);
+        return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+
+      function formatMonthName(monthKey) {
+        if (!monthKey) return '';
+        const d = new Date(`${monthKey}-01T12:00:00`);
+        return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      }
+
+      function isDigitado(r) {
+        return r.type === 'digitado';
+      }
+
+      function isSupervisao(r) {
+        return r.type === 'supervisao' || r.type === 'supervisor';
+      }
+
+      function isDevolvido(r) {
+        return r.type === 'devolvido';
+      }
+
+      function isConferido(r) {
+        return !isDigitado(r) && !isSupervisao(r) && !isDevolvido(r);
+      }
+
+      function sumPoints(list) {
+        return list.reduce((acc, item) => acc + (Number(item.points) || 0), 0);
+      }
+
+      function countConferidos(list) {
+        return list.filter(isConferido).length;
+      }
+
+      function countDigitados(list) {
+        return list.filter(isDigitado).length;
+      }
+
+      function countSupervisao(list) {
+        return list.filter(isSupervisao).length;
+      }
+
+      function countDevolvidos(list) {
+        return list.filter(isDevolvido).length;
+      }
+
+      function getGoalStreak() {
+        const byDay = {};
+        records.forEach((r) => {
+          if (!r.date) return;
+          if (!byDay[r.date]) byDay[r.date] = 0;
+          if (isConferido(r)) byDay[r.date] += 1;
         });
-        const data = await resp.json();
 
-        cardRes.style.display = 'block';
-        const titulos = {
-          pdf: 'Contrato Encontrado',
-          mais_recente: 'Existe Mais Recente',
-          erro: 'Erro / Não Encontrado',
-          hibrido: 'Modo Assistido (CAPTCHA)',
-          info: 'Retorno do Portal'
+        const days = Object.keys(byDay).sort((a, b) => b.localeCompare(a));
+        let streak = 0;
+        for (const day of days) {
+          if (byDay[day] >= dailyGoal) {
+            streak += 1;
+          } else {
+            if (day === getTodayKey()) continue;
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        $('confirmModalTitle').textContent = title;
+        $('confirmModalMessage').textContent = message;
+        confirmCallback = onConfirm;
+        const modal = $('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        const modal = $('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      // ======================================================================
+      // 5. FEEDBACK SONORO (WEB AUDIO API)
+      // ======================================================================
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(kind = 'score') {
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+
+          if (kind === 'celebration') {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+            notes.forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.09);
+              gain.gain.setValueAtTime(0.001, now + i * 0.09);
+              gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.09 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.32);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.09);
+              osc.stop(now + i * 0.09 + 0.34);
+            });
+            return;
+          }
+
+          if (kind === 'neutral') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(240, now + 0.12);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+            return;
+          }
+
+          // Som padrão de pontuação
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(860, now + 0.11);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } catch {
+          // ignora bloqueios de áudio
+        }
+      }
+
+      // ======================================================================
+      // 6. TEMA CLARO/ESCURO E ÍCONES DO CABEÇALHO
+      // ======================================================================
+      function applyTheme(theme) {
+        currentTheme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        savePreference(THEME_KEY, currentTheme);
+
+        $('themeToggle').innerHTML = currentTheme === 'dark'
+          ? `<svg class="w-5 h-5 text-brand" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`
+          : `<svg class="w-5 h-5 text-brand" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+      }
+
+      function renderSoundIcon() {
+        $('soundToggle').innerHTML = soundEnabled
+          ? `<svg class="w-5 h-5 text-brand" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`
+          : `<svg class="w-5 h-5 opacity-55" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+      }
+
+      // ======================================================================
+      // 7. FEEDBACK VISUAL (TOAST, FLOAT XP, POP)
+      // ======================================================================
+      function showToast(msg) {
+        const el = $('toast');
+        $('toastMsg').textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function triggerScorePop() {
+        const el = $('todayScore');
+        el.classList.remove('animate-pop');
+        void el.offsetWidth;
+        el.classList.add('animate-pop');
+      }
+
+      function spawnFloatingBadge(mainText, subText, originEl, muted = false) {
+        const rect = originEl
+          ? originEl.getBoundingClientRect()
+          : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+
+        const badge = document.createElement('div');
+        badge.className = 'floating-xp';
+        if (muted) {
+          badge.style.color = 'var(--text-secondary)';
+          badge.style.textShadow = 'none';
+        }
+        badge.innerHTML = subText
+          ? `<div>${mainText}</div><div style="font-size:0.72rem;opacity:0.9;">${subText}</div>`
+          : `<div>${mainText}</div>`;
+        badge.style.left = `${rect.left + rect.width / 2}px`;
+        badge.style.top = `${rect.top + 8}px`;
+        document.body.appendChild(badge);
+        setTimeout(() => badge.remove(), 880);
+      }
+
+      // ======================================================================
+      // 8. COMEMORAÇÃO FULLSCREEN ("QUEM FEZ, FEZ!!!" + CONFETES)
+      // ======================================================================
+      function launchConfetti() {
+        const canvas = $('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.classList.remove('hidden');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#FF6B00', '#FFB703', '#FFFFFF', '#FB8500', '#2EC4B6', '#FF3D71'];
+        const particles = Array.from({ length: 130 }, () => ({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 180,
+          y: canvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 1.2) * 15,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = 0;
+
+          particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.36;
+            p.vx *= 0.99;
+            p.rot += p.vrot;
+            p.life -= 0.008;
+
+            if (p.life > 0 && p.y < canvas.height + 30) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+              ctx.restore();
+            }
+          });
+
+          if (alive > 0) {
+            confettiAnimId = requestAnimationFrame(tick);
+          } else {
+            canvas.classList.add('hidden');
+            confettiAnimId = null;
+          }
+        }
+
+        confettiAnimId = requestAnimationFrame(tick);
+      }
+
+      function showCelebrationModal(goalCount) {
+        $('celebrationSubtitle').textContent = `Você alcançou ${goalCount} processos conferidos hoje na Retaguarda! Mandou muito bem! 👏🎉`;
+        const modal = $('celebrationModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        launchConfetti();
+        playSound('celebration');
+      }
+
+      function hideCelebrationModal() {
+        const modal = $('celebrationModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // ======================================================================
+      // 9. AÇÕES DE REGISTRO DE PROCESSOS
+      // ======================================================================
+      function addConferido(typeId, buttonEl) {
+        const type = CONFERENCIA_TYPES.find((t) => t.id === typeId);
+        if (!type) return;
+
+        const todayKey = getTodayKey();
+        const prevConf = countConferidos(records.filter((r) => r.date === todayKey));
+
+        records.push({
+          id: Date.now() + Math.random(),
+          date: todayKey,
+          type: type.id,
+          name: type.name,
+          other: false,
+          points: type.points,
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        });
+
+        saveRecords();
+        spawnFloatingBadge(`+${type.points} XP`, '+1 conferido', buttonEl);
+        triggerScorePop();
+
+        const newConf = prevConf + 1;
+        if (prevConf < dailyGoal && newConf === dailyGoal) {
+          showCelebrationModal(dailyGoal);
+        } else {
+          playSound('score');
+        }
+
+        renderAll();
+      }
+
+      function addDigitado(isOtherState, buttonEl) {
+        const service = DIGITADO_SERVICES.find((s) => s.id === selectedServiceId) || DIGITADO_SERVICES[0];
+        const pts = service.points + (isOtherState ? 1 : 0);
+
+        records.push({
+          id: Date.now() + Math.random(),
+          date: getTodayKey(),
+          type: 'digitado',
+          name: 'Processo Digitado',
+          service: service.id,
+          serviceLabel: service.label,
+          other: Boolean(isOtherState),
+          points: pts,
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        });
+
+        saveRecords();
+        spawnFloatingBadge(`+${pts} XP`, service.label, buttonEl);
+        triggerScorePop();
+        playSound('score');
+        renderAll();
+      }
+
+      function addSupervisao(buttonEl) {
+        records.push({
+          id: Date.now() + Math.random(),
+          date: getTodayKey(),
+          type: 'supervisao',
+          name: 'Supervisão',
+          other: false,
+          points: 1,
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        });
+
+        saveRecords();
+        spawnFloatingBadge('+1 XP', 'Supervisão', buttonEl);
+        triggerScorePop();
+        playSound('score');
+        renderAll();
+      }
+
+      function addDevolvido(buttonEl) {
+        records.push({
+          id: Date.now() + Math.random(),
+          date: getTodayKey(),
+          type: 'devolvido',
+          name: 'Processo Devolvido',
+          other: false,
+          points: 0,
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        });
+
+        saveRecords();
+        spawnFloatingBadge('Devolvido', '0 XP', buttonEl, true);
+        playSound('neutral');
+        renderAll();
+      }
+
+      function removeRecordById(recordId) {
+        const idx = records.findIndex((r) => String(r.id) === String(recordId));
+        if (idx === -1) return;
+        const target = records[idx];
+        openConfirmModal(
+          'Remover lançamento?',
+          `Deseja remover "${target.name}" (${target.points > 0 ? '+' + target.points + ' XP' : '0 XP'}) registrado em ${formatDateBR(target.date)} às ${target.time || '--:--'}?`,
+          () => {
+            records.splice(idx, 1);
+            saveRecords();
+            renderAll();
+            showToast(`Removido: ${target.name}`);
+          }
+        );
+      }
+
+      function undoLastRecord() {
+        if (!records.length) return;
+        const removed = records.pop();
+        saveRecords();
+        renderAll();
+        const ptsText = removed.points > 0 ? ` (-${removed.points} XP)` : '';
+        showToast(`Desfeito: ${removed.name}${ptsText}`);
+      }
+
+      // ======================================================================
+      // 10. COPIAR RESUMO, UPLOAD / BACKUP JSON, CSV EXCEL E HISTÓRICO 7 DIAS
+      // ======================================================================
+      function copyDailySummary() {
+        const todayKey = getTodayKey();
+        const todayRows = records.filter((r) => r.date === todayKey);
+        const conf = countConferidos(todayRows);
+        const dig = countDigitados(todayRows);
+        const sup = countSupervisao(todayRows);
+        const dev = countDevolvidos(todayRows);
+        const xp = sumPoints(todayRows);
+        const statusMeta = conf >= dailyGoal ? 'Meta batida! 🏆' : `Faltam ${dailyGoal - conf} para a meta`;
+
+        const text = [
+          `📊 DETRAN XP — Retaguarda (${formatDateBR(todayKey)})`,
+          `• Conferidos: ${conf}/${dailyGoal} (${statusMeta})`,
+          `• Digitados: ${dig}`,
+          `• Supervisão: ${sup}`,
+          `• Devolvidos: ${dev}`,
+          `• Total de XP hoje: ${xp} XP`
+        ].join('\n');
+
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast('Resumo do dia copiado!');
+        } catch {
+          showToast('Não foi possível copiar automaticamente.');
+        }
+      }
+
+      function exportBackupJson() {
+        const payload = {
+          app: 'DETRAN XP - Retaguarda',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          dailyGoal,
+          records
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `detran-xp-backup-${getTodayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup (.json) baixado com sucesso!');
+      }
+
+      function exportMonthCsv() {
+        const monthKey = $('monthPicker').value || getCurrentMonthKey();
+        const monthRows = records.filter((r) => r.date && r.date.startsWith(monthKey));
+        if (!monthRows.length) {
+          showToast('Nenhum registro no mês selecionado para exportar.');
+          return;
+        }
+
+        const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+        const header = ['Data', 'Hora', 'Categoria', 'Tipo', 'Servico Digitado', 'Outro Estado', 'XP'];
+        const lines = [header.map(esc).join(';')];
+
+        monthRows.forEach((r) => {
+          const cat = isDevolvido(r)
+            ? 'Devolvido'
+            : isDigitado(r)
+              ? 'Digitado'
+              : isSupervisao(r)
+                ? 'Supervisao'
+                : 'Conferido';
+          lines.push([
+            formatDateBR(r.date),
+            r.time || '',
+            cat,
+            r.name || '',
+            r.serviceLabel || '',
+            r.other ? 'Sim' : 'Nao',
+            Number(r.points) || 0
+          ].map(esc).join(';'));
+        });
+
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `detran-xp-relatorio-${monthKey}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Relatório de ${monthKey} (.csv) exportado!`);
+      }
+
+      function handleImportJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const importedList = Array.isArray(parsed)
+              ? parsed
+              : Array.isArray(parsed.records)
+                ? parsed.records
+                : null;
+
+            if (!importedList) {
+              showToast('Arquivo inválido. Use um backup gerado pelo DETRAN XP.');
+              return;
+            }
+
+            const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'merge';
+
+            const applyImport = () => {
+              if (mode === 'replace') {
+                records = importedList;
+              } else {
+                const existingIds = new Set(records.map((r) => String(r.id)));
+                const fresh = importedList.filter((r) => !existingIds.has(String(r.id)));
+                records = [...records, ...fresh];
+              }
+              if (parsed && typeof parsed.dailyGoal === 'number' && parsed.dailyGoal >= 1) {
+                saveGoal(parsed.dailyGoal);
+              }
+              saveRecords();
+              renderAll();
+              closeDataModal();
+              showToast(`Upload concluído (${records.length} registros no total).`);
+            };
+
+            if (mode === 'replace' && records.length > 0) {
+              openConfirmModal(
+                'Substituir registros atuais?',
+                `Isso substituirá seus ${records.length} lançamentos atuais pelos ${importedList.length} registros do arquivo.`,
+                applyImport
+              );
+            } else {
+              applyImport();
+            }
+          } catch {
+            showToast('Não foi possível ler o arquivo JSON.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Reconstrói exatamente os 7 dias exibidos no histórico (25/11/2026 a 04/12/2026)
+      function buildFullHistorySnapshot() {
+        const items = [];
+        let seq = 1;
+        const pushMany = (count, factory) => {
+          for (let i = 0; i < count; i++) {
+            items.push({ id: `snap-hist-${seq++}`, ...factory() });
+          }
         };
 
-        badge.className = 'badge ' + (data.tipo || 'info');
-        badge.textContent = titulos[data.tipo] || 'Resultado';
-        msgRes.textContent = data.mensagem || '';
+        // 25/11/2026: 41 conf, 34 dig, 7 dev = 108 XP
+        pushMany(21, () => ({ date: '2026-11-25', type: 'normal', name: 'Processo Normal', other: false, points: 1, time: '14:00' }));
+        pushMany(14, () => ({ date: '2026-11-25', type: 'onepj', name: '1 Parte PJ ou Procuração', other: false, points: 2, time: '14:15' }));
+        pushMany(4, () => ({ date: '2026-11-25', type: 'leilao', name: 'Leilão', other: false, points: 4, time: '14:30' }));
+        pushMany(2, () => ({ date: '2026-11-25', type: 'twopj', name: '2 Partes PJ ou 2 Procurações', other: false, points: 3, time: '14:45' }));
+        pushMany(31, () => ({ date: '2026-11-25', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: false, points: 1, time: '15:00' }));
+        pushMany(3, () => ({ date: '2026-11-25', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: true, points: 2, time: '15:15' }));
+        pushMany(7, () => ({ date: '2026-11-25', type: 'devolvido', name: 'Processo Devolvido', other: false, points: 0, time: '15:30' }));
 
-        if (data.tipo === 'hibrido') {
-          copiarTexto(protocolo);
-          salvarHistorico(estadoNome, url, protocolo, chave, 'Pendente');
-          areaAcao.innerHTML = `
-            <div class="acoes-hibrido">
-              <button type="button" class="btn-primary" style="margin:0;" id="btnAbrirPortal">1. Abrir Portal</button>
-              <button type="button" class="btn-sec" id="btnCopProto">2. Copiar Protocolo</button>
-              <button type="button" class="btn-sec" id="btnCopChave">3. Copiar Chave</button>
+        // 26/11/2026: 40 conf, 35 dig, 5 dev = 86 XP
+        pushMany(38, () => ({ date: '2026-11-26', type: 'normal', name: 'Processo Normal', other: false, points: 1, time: '11:00' }));
+        pushMany(2, () => ({ date: '2026-11-26', type: 'onepj', name: '1 Parte PJ ou Procuração', other: false, points: 2, time: '11:15' }));
+        pushMany(25, () => ({ date: '2026-11-26', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: false, points: 1, time: '11:30' }));
+        pushMany(9, () => ({ date: '2026-11-26', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: true, points: 2, time: '11:45' }));
+        pushMany(1, () => ({ date: '2026-11-26', type: 'digitado', name: 'Processo Digitado', service: 'alteracao', serviceLabel: 'Alteração de dados', other: false, points: 1, time: '12:00' }));
+        pushMany(5, () => ({ date: '2026-11-26', type: 'devolvido', name: 'Processo Devolvido', other: false, points: 0, time: '12:15' }));
+
+        // 27/11/2026: 9 conf, 4 dig, 4 dev = 16 XP
+        pushMany(6, () => ({ date: '2026-11-27', type: 'normal', name: 'Processo Normal', other: false, points: 1, time: '10:00' }));
+        pushMany(3, () => ({ date: '2026-11-27', type: 'onepj', name: '1 Parte PJ ou Procuração', other: false, points: 2, time: '10:30' }));
+        pushMany(4, () => ({ date: '2026-11-27', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: false, points: 1, time: '11:00' }));
+        pushMany(4, () => ({ date: '2026-11-27', type: 'devolvido', name: 'Processo Devolvido', other: false, points: 0, time: '11:30' }));
+
+        // 30/11/2026: 9 conf, 7 dig, 1 dev = 25 XP
+        pushMany(4, () => ({ date: '2026-11-30', type: 'normal', name: 'Processo Normal', other: false, points: 1, time: '10:00' }));
+        pushMany(3, () => ({ date: '2026-11-30', type: 'onepj', name: '1 Parte PJ ou Procuração', other: false, points: 2, time: '10:20' }));
+        pushMany(2, () => ({ date: '2026-11-30', type: 'leilao', name: 'Leilão', other: false, points: 4, time: '10:40' }));
+        pushMany(7, () => ({ date: '2026-11-30', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: false, points: 1, time: '11:00' }));
+        pushMany(1, () => ({ date: '2026-11-30', type: 'devolvido', name: 'Processo Devolvido', other: false, points: 0, time: '11:20' }));
+
+        // 02/12/2026: 50 conf, 40 dig, 8 dev = 114 XP
+        pushMany(34, () => ({ date: '2026-12-02', type: 'normal', name: 'Processo Normal', other: false, points: 1, time: '10:00' }));
+        pushMany(12, () => ({ date: '2026-12-02', type: 'onepj', name: '1 Parte PJ ou Procuração', other: false, points: 2, time: '11:00' }));
+        pushMany(4, () => ({ date: '2026-12-02', type: 'twopj', name: '2 Partes PJ ou 2 Procurações', other: false, points: 3, time: '12:00' }));
+        pushMany(36, () => ({ date: '2026-12-02', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: false, points: 1, time: '14:00' }));
+        pushMany(2, () => ({ date: '2026-12-02', type: 'digitado', name: 'Processo Digitado', service: 'segunda_via_crv', serviceLabel: '2ª Via CRV', other: false, points: 2, time: '14:30' }));
+        pushMany(2, () => ({ date: '2026-12-02', type: 'digitado', name: 'Processo Digitado', service: 'alteracao', serviceLabel: 'Alteração de dados', other: false, points: 1, time: '15:00' }));
+        pushMany(8, () => ({ date: '2026-12-02', type: 'devolvido', name: 'Processo Devolvido', other: false, points: 0, time: '15:30' }));
+
+        // 03/12/2026: 23 conf, 19 dig, 4 dev = 59 XP
+        pushMany(11, () => ({ date: '2026-12-03', type: 'normal', name: 'Processo Normal', other: false, points: 1, time: '10:00' }));
+        pushMany(9, () => ({ date: '2026-12-03', type: 'onepj', name: '1 Parte PJ ou Procuração', other: false, points: 2, time: '11:00' }));
+        pushMany(3, () => ({ date: '2026-12-03', type: 'twopj', name: '2 Partes PJ ou 2 Procurações', other: false, points: 3, time: '12:00' }));
+        pushMany(16, () => ({ date: '2026-12-03', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: false, points: 1, time: '14:00' }));
+        pushMany(1, () => ({ date: '2026-12-03', type: 'digitado', name: 'Processo Digitado', service: 'segunda_via_crv', serviceLabel: '2ª Via CRV', other: false, points: 2, time: '14:30' }));
+        pushMany(1, () => ({ date: '2026-12-03', type: 'digitado', name: 'Processo Digitado', service: 'alteracao', serviceLabel: 'Alteração de dados', other: false, points: 1, time: '15:00' }));
+        pushMany(1, () => ({ date: '2026-12-03', type: 'digitado', name: 'Processo Digitado', service: 'baixa', serviceLabel: 'Baixa', other: false, points: 2, time: '15:15' }));
+        pushMany(4, () => ({ date: '2026-12-03', type: 'devolvido', name: 'Processo Devolvido', other: false, points: 0, time: '15:30' }));
+
+        // 04/12/2026: 47 conf, 37 dig, 9 dev = 114 XP
+        pushMany(27, () => ({ date: '2026-12-04', type: 'normal', name: 'Processo Normal', other: false, points: 1, time: '09:30' }));
+        pushMany(13, () => ({ date: '2026-12-04', type: 'onepj', name: '1 Parte PJ ou Procuração', other: false, points: 2, time: '10:30' }));
+        pushMany(5, () => ({ date: '2026-12-04', type: 'twopj', name: '2 Partes PJ ou 2 Procurações', other: false, points: 3, time: '11:30' }));
+        pushMany(2, () => ({ date: '2026-12-04', type: 'leilao', name: 'Leilão', other: false, points: 4, time: '12:00' }));
+        pushMany(35, () => ({ date: '2026-12-04', type: 'digitado', name: 'Processo Digitado', service: 'transferencia', serviceLabel: 'Transferência', other: false, points: 1, time: '13:30' }));
+        pushMany(2, () => ({ date: '2026-12-04', type: 'digitado', name: 'Processo Digitado', service: 'primeiro_emplacamento', serviceLabel: '1º Emplacamento', other: false, points: 1, time: '14:00' }));
+        pushMany(9, () => ({ date: '2026-12-04', type: 'devolvido', name: 'Processo Devolvido', other: false, points: 0, time: '14:15' }));
+
+        return items;
+      }
+
+      function restoreFullHistoryBackup() {
+        const doRestore = () => {
+          const snapshot = buildFullHistorySnapshot();
+          const existingIds = new Set(records.map((r) => String(r.id)));
+          const fresh = snapshot.filter((r) => !existingIds.has(String(r.id)));
+          records = [...records, ...fresh];
+          saveGoal(50);
+          saveRecords();
+          renderAll();
+          closeDataModal();
+          showToast('Histórico de 25/11 a 04/12/2026 carregado com sucesso!');
+        };
+
+        if (records.length > 0) {
+          openConfirmModal(
+            'Carregar histórico de 25/11 a 04/12?',
+            'Já existem dados salvos neste navegador. Deseja mesclar os 7 dias do histórico (25/11 a 04/12/2026) sem duplicar?',
+            doRestore
+          );
+        } else {
+          doRestore();
+        }
+      }
+
+      function openDataModal() {
+        const modal = $('dataModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDataModal() {
+        const modal = $('dataModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // ======================================================================
+      // 11. RENDERIZAÇÃO DOS CARDS DE REGISTRO
+      // ======================================================================
+      function renderConferenciaCards() {
+        const grid = $('conferenciaGrid');
+        grid.innerHTML = CONFERENCIA_TYPES.map((t) => `
+          <article class="kp-card kp-process-card p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div
+                  class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                  style="background: var(--brand-soft); color: var(--brand);"
+                >
+                  ${t.icon}
+                </div>
+                <span
+                  class="px-2.5 py-1 rounded-xl text-xs font-black tabular shrink-0"
+                  style="background: var(--brand-soft); color: var(--brand);"
+                >
+                  ${t.points} XP
+                </span>
+              </div>
+
+              <h3 class="text-sm sm:text-[15px] font-extrabold tracking-tight mt-3 leading-snug">
+                ${t.name}
+              </h3>
+              <p class="text-[11px] sm:text-xs font-medium mt-1 leading-relaxed" style="color: var(--text-secondary);">
+                ${t.desc}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="btn-primary w-full py-2.5 px-3 text-xs sm:text-sm font-black tabular flex items-center justify-center gap-1"
+              data-conf-type="${t.id}"
+            >
+              <span>+${t.points} XP</span>
+            </button>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('button[data-conf-type]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const target = e.currentTarget;
+            addConferido(target.dataset.confType, target);
+          });
+        });
+      }
+
+      function renderDigitadoServices() {
+        const container = $('digitadoServices');
+        container.innerHTML = DIGITADO_SERVICES.map((s) => {
+          const isActive = s.id === selectedServiceId;
+          return `
+            <button
+              type="button"
+              class="service-chip p-2.5 text-left flex flex-col justify-between gap-1 ${isActive ? 'active' : ''}"
+              data-service-id="${s.id}"
+            >
+              <span class="text-[11px] sm:text-xs font-extrabold leading-tight">${s.label}</span>
+              <span class="text-[10px] font-black tabular opacity-85">${s.points} XP</span>
+            </button>
+          `;
+        }).join('');
+
+        const activeService = DIGITADO_SERVICES.find((s) => s.id === selectedServiceId) || DIGITADO_SERVICES[0];
+        $('btnDigitadoNormalPts').textContent = `+${activeService.points} XP`;
+        $('btnDigitadoOutroPts').textContent = `+${activeService.points + 1} XP`;
+
+        container.querySelectorAll('button[data-service-id]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            selectedServiceId = e.currentTarget.dataset.serviceId;
+            renderDigitadoServices();
+          });
+        });
+      }
+
+      // ======================================================================
+      // 12. RENDERIZAÇÃO GERAL (HERO, RANKING, RESUMO MENSAL, RENDIMENTO, HISTÓRICO)
+      // ======================================================================
+      function renderAll() {
+        const todayKey = getTodayKey();
+        const currentMonthKey = getCurrentMonthKey();
+        const selectedMonthKey = $('monthPicker').value || currentMonthKey;
+
+        $('todayLabel').textContent = new Date().toLocaleDateString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+
+        const todayRows = records.filter((r) => r.date === todayKey);
+        const todayXP = sumPoints(todayRows);
+        const todayConf = countConferidos(todayRows);
+        const todayDig = countDigitados(todayRows);
+        const todaySup = countSupervisao(todayRows);
+        const todayDev = countDevolvidos(todayRows);
+
+        const currentMonthRows = records.filter((r) => r.date && r.date.startsWith(currentMonthKey));
+        const currentMonthXP = sumPoints(currentMonthRows);
+
+        // Atualiza Hero
+        $('todayScore').textContent = todayXP;
+        $('todayConferidos').textContent = todayConf;
+        $('todayDigitados').textContent = todayDig;
+        $('todaySupervisao').textContent = todaySup;
+        $('todayDevolvidos').textContent = todayDev;
+        $('monthScore').textContent = currentMonthXP;
+        $('currentMonthName').textContent = formatMonthName(currentMonthKey);
+
+        // Sequência de metas batidas
+        const streak = getGoalStreak();
+        const streakEl = $('streakBadge');
+        streakEl.textContent = streak > 0
+          ? `🔥 ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'} na meta`
+          : `⚡ ${todayRows.length} lançamentos hoje`;
+        if (streak > 0) {
+          streakEl.style.background = 'var(--brand-soft)';
+          streakEl.style.color = 'var(--brand)';
+          streakEl.style.borderColor = 'var(--brand-border)';
+        } else {
+          streakEl.style.background = 'var(--bg-subcard)';
+          streakEl.style.color = 'var(--text-secondary)';
+          streakEl.style.borderColor = 'var(--border-subtle)';
+        }
+
+        // Barra de Meta Diária de Conferidos
+        const pct = Math.min(100, Math.round((todayConf / dailyGoal) * 100));
+        const achieved = todayConf >= dailyGoal;
+        $('goalProgressText').textContent = `${todayConf} / ${dailyGoal} processos conferidos hoje`;
+        $('goalBarFill').style.width = `${pct}%`;
+
+        const heroCard = $('heroScoreCard');
+        const statusBadge = $('goalStatusBadge');
+        if (achieved) {
+          heroCard.classList.add('goal-card-achieved');
+          statusBadge.textContent = '🏆 Meta Batida!';
+          statusBadge.style.background = 'var(--brand-soft)';
+          statusBadge.style.color = 'var(--brand)';
+          statusBadge.style.borderColor = 'var(--brand-border)';
+        } else {
+          heroCard.classList.remove('goal-card-achieved');
+          const remaining = dailyGoal - todayConf;
+          statusBadge.textContent = `Faltam ${remaining} para a meta`;
+          statusBadge.style.background = 'var(--bg-subcard)';
+          statusBadge.style.color = 'var(--text-secondary)';
+          statusBadge.style.borderColor = 'var(--border-subtle)';
+        }
+
+        renderDailyRanking(todayKey);
+        renderMonthlySummary(selectedMonthKey);
+        renderMonthlyPerformance(selectedMonthKey);
+        renderHistory();
+      }
+
+      function renderDailyRanking(todayKey) {
+        const byDay = {};
+        records.forEach((r) => {
+          if (!r.date) return;
+          if (!byDay[r.date]) {
+            byDay[r.date] = { points: 0, conf: 0, dig: 0, sup: 0, dev: 0 };
+          }
+          byDay[r.date].points += Number(r.points) || 0;
+          if (isConferido(r)) byDay[r.date].conf += 1;
+          else if (isDigitado(r)) byDay[r.date].dig += 1;
+          else if (isSupervisao(r)) byDay[r.date].sup += 1;
+          else if (isDevolvido(r)) byDay[r.date].dev += 1;
+        });
+
+        const ranking = Object.entries(byDay).sort(
+          (a, b) => b[1].points - a[1].points || b[1].conf - a[1].conf || b[0].localeCompare(a[0])
+        );
+
+        $('totalDaysBadge').textContent = `${ranking.length} ${ranking.length === 1 ? 'dia' : 'dias'}`;
+
+        if (!ranking.length) {
+          $('dailyRanking').innerHTML = `
+            <div class="kp-subcard p-6 text-center">
+              <p class="text-sm font-bold">Nenhum dia registrado ainda</p>
+              <p class="text-xs mt-1" style="color: var(--text-secondary);">
+                Conferiu o primeiro processo na Retaguarda? Toque em um card acima para inaugurar o ranking!
+              </p>
             </div>
           `;
-          document.getElementById('btnAbrirPortal').addEventListener('click', () => abrirJanelaLateral(url));
-          document.getElementById('btnCopProto').addEventListener('click', (e) => copiarTexto(protocolo, e.target, '2. Copiar Protocolo'));
-          document.getElementById('btnCopChave').addEventListener('click', (e) => copiarTexto(chave, e.target, '3. Copiar Chave'));
-        } else if (data.tipo === 'pdf' && data.arquivoBase64) {
-          salvarHistorico(estadoNome, url, protocolo, chave, 'Contrato Atual');
-          const bin = atob(data.arquivoBase64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const blobUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-          areaAcao.innerHTML = `
-            <a href="${blobUrl}" download="${data.nomeArquivo || 'contrato.pdf'}">
-              <button type="button" class="btn-primary" style="margin-top:0;">Baixar Contrato Social (PDF)</button>
-            </a>
-            <iframe class="pdf-frame" src="${blobUrl}"></iframe>
-          `;
-        } else {
-          salvarHistorico(estadoNome, url, protocolo, chave, data.tipo === 'mais_recente' ? 'Mais Recente' : 'Pendente');
+          return;
         }
 
-        if (data.debug) {
-          boxDebug.style.display = 'block';
-          textoDebug.textContent = JSON.stringify(data.debug, null, 2);
-        }
-      } catch (e) {
-        cardRes.style.display = 'block';
-        badge.className = 'badge erro';
-        badge.textContent = 'Falha na Requisição';
-        msgRes.textContent = 'Erro ao conectar em /api/consultar.';
-      } finally {
-        btnPesq.disabled = false;
-        btnPesq.textContent = 'Pesquisar';
+        const medals = ['🥇', '🥈', '🥉'];
+
+        $('dailyRanking').innerHTML = `
+          <div class="space-y-1.5">
+            <div class="ranking-grid px-3 py-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted);">
+              <div>Dia</div>
+              <div class="text-center">Conf.</div>
+              <div class="text-center">Dig.</div>
+              <div class="text-center">Sup.</div>
+              <div class="text-center">Dev.</div>
+              <div class="text-right">XP</div>
+            </div>
+            ${ranking.map(([date, stats], index) => {
+              const isToday = date === todayKey;
+              const hitGoal = stats.conf >= dailyGoal;
+              const rankBadge = index < 3
+                ? `<span class="text-base leading-none shrink-0">${medals[index]}</span>`
+                : `<span class="w-5 text-center text-xs font-extrabold tabular shrink-0" style="color: var(--text-muted);">${index + 1}º</span>`;
+
+              return `
+                <div
+                  class="ranking-grid px-3 py-2.5 rounded-xl transition-colors ${isToday ? 'today-row' : ''}"
+                  style="${isToday ? 'border: 1px solid var(--brand-border);' : 'background: var(--bg-subcard); border: 1px solid transparent;'}"
+                >
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    ${rankBadge}
+                    <span class="text-xs sm:text-sm font-bold tabular truncate">${formatDateBR(date)}</span>
+                    ${hitGoal ? '<span class="shrink-0" title="Meta diária batida">🏆</span>' : ''}
+                    ${isToday ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-brand text-white shrink-0">Hoje</span>' : ''}
+                  </div>
+                  <div class="text-center text-xs sm:text-sm font-extrabold tabular text-brand">
+                    ${stats.conf}
+                  </div>
+                  <div class="text-center text-xs sm:text-sm font-bold tabular" style="color: var(--text-secondary);">
+                    ${stats.dig}
+                  </div>
+                  <div class="text-center text-xs sm:text-sm font-bold tabular" style="color: var(--text-secondary);">
+                    ${stats.sup}
+                  </div>
+                  <div class="text-center text-xs font-bold tabular" style="color: var(--text-muted);">
+                    ${stats.dev}
+                  </div>
+                  <div class="text-right text-sm sm:text-base font-black tabular text-brand">
+                    ${stats.points}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
       }
-    });
 
-    renderEstados(0);
-    renderHistorico();
+      function renderMonthlySummary(monthKey) {
+        const monthRows = records.filter((r) => r.date && r.date.startsWith(monthKey));
+        const totalXP = sumPoints(monthRows);
+        const totalConf = countConferidos(monthRows);
+        const totalDig = countDigitados(monthRows);
+        const totalSup = countSupervisao(monthRows);
+        const totalDev = countDevolvidos(monthRows);
+
+        const daysMap = {};
+        const confCounts = {};
+        const serviceCounts = {};
+
+        monthRows.forEach((r) => {
+          if (!daysMap[r.date]) daysMap[r.date] = { points: 0, conf: 0, dig: 0, sup: 0, dev: 0 };
+          daysMap[r.date].points += Number(r.points) || 0;
+
+          if (isConferido(r)) {
+            daysMap[r.date].conf += 1;
+            const key = r.type || 'normal';
+            confCounts[key] = (confCounts[key] || 0) + 1;
+          } else if (isDigitado(r)) {
+            daysMap[r.date].dig += 1;
+            const sKey = r.serviceLabel || 'Não especificado';
+            serviceCounts[sKey] = (serviceCounts[sKey] || 0) + 1;
+          } else if (isSupervisao(r)) {
+            daysMap[r.date].sup += 1;
+          } else if (isDevolvido(r)) {
+            daysMap[r.date].dev += 1;
+          }
+        });
+
+        const daysWorked = Object.keys(daysMap).length;
+        const avgConf = daysWorked ? (totalConf / daysWorked).toFixed(1) : '0';
+
+        $('selectedMonthScore').textContent = totalXP;
+        $('monthStatDays').textContent = daysWorked;
+        $('monthStatAvgConf').textContent = avgConf;
+        $('monthStatConf').textContent = totalConf;
+        $('monthStatDig').textContent = totalDig;
+        $('monthStatSup').textContent = totalSup;
+        $('monthStatDev').textContent = totalDev;
+
+        if (!monthRows.length) {
+          $('monthDetails').innerHTML = `
+            <div class="kp-subcard p-5 text-center">
+              <p class="text-xs sm:text-sm font-bold">Sem lançamentos neste mês</p>
+              <p class="text-xs mt-1" style="color: var(--text-secondary);">
+                Selecione outro mês ou comece a registrar processos hoje.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const confCatalog = [
+          ...CONFERENCIA_TYPES,
+          { id: 'procuracao', name: 'Processo com Procuração (legado)' }
+        ];
+        const confItems = confCatalog
+          .map((t) => ({ name: t.name, count: confCounts[t.id] || 0 }))
+          .filter((item) => item.count > 0)
+          .sort((a, b) => b.count - a.count);
+
+        const maxConf = Math.max(...confItems.map((i) => i.count), 1);
+        const confBarsHTML = confItems.length
+          ? `
+            <div>
+              <h3 class="text-[11px] font-extrabold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
+                Conferidos por Tipo
+              </h3>
+              <div class="space-y-2">
+                ${confItems.map((item) => {
+                  const pct = Math.max(6, Math.round((item.count / maxConf) * 100));
+                  return `
+                    <div>
+                      <div class="flex items-center justify-between text-xs font-bold mb-1">
+                        <span class="truncate pr-2">${item.name}</span>
+                        <span class="tabular text-brand font-extrabold shrink-0">${item.count}</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-subcard);">
+                        <div class="h-full rounded-full bg-brand" style="width: ${pct}%;"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        const serviceEntries = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1]);
+        const digServicesHTML = serviceEntries.length
+          ? `
+            <div class="pt-1">
+              <h3 class="text-[11px] font-extrabold uppercase tracking-wider mb-2" style="color: var(--text-muted);">
+                Digitados por Serviço
+              </h3>
+              <div class="flex flex-wrap gap-1.5">
+                ${serviceEntries.map(([label, count]) => `
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-bold tabular" style="background: var(--bg-subcard); border: 1px solid var(--border-subtle);">
+                    ${label}: <strong class="text-brand font-black">${count}</strong>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        const daysListHTML = Object.entries(daysMap)
+          .sort((a, b) => b[0].localeCompare(a[0]))
+          .map(([date, stats]) => `
+            <div class="flex items-center justify-between py-2 px-3 rounded-xl text-xs gap-2" style="background: var(--bg-subcard);">
+              <span class="font-bold tabular shrink-0">
+                ${formatDateBR(date)} ${stats.conf >= dailyGoal ? '🏆' : ''}
+              </span>
+              <span class="font-semibold tabular text-right" style="color: var(--text-secondary);">
+                ${stats.conf} conf. &bull; ${stats.dig} dig.${stats.sup ? ` &bull; ${stats.sup} sup.` : ''} &bull; ${stats.dev} dev. &bull; <strong class="text-brand font-black">${stats.points} XP</strong>
+              </span>
+            </div>
+          `)
+          .join('');
+
+        $('monthDetails').innerHTML = `
+          ${confBarsHTML}
+          ${digServicesHTML}
+          <div class="pt-1">
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider mb-2" style="color: var(--text-muted);">
+              Dias no Mês
+            </h3>
+            <div class="space-y-1.5">${daysListHTML}</div>
+          </div>
+        `;
+      }
+
+      // ======================================================================
+      // 13. RENDIMENTO POR MÊS (TODOS OS MESES COM REGISTROS)
+      // ======================================================================
+      function renderMonthlyPerformance(selectedMonthKey) {
+        const byMonth = {};
+
+        records.forEach((r) => {
+          if (!r.date || r.date.length < 7) return;
+          const mKey = r.date.slice(0, 7);
+          if (!byMonth[mKey]) {
+            byMonth[mKey] = {
+              points: 0,
+              conf: 0,
+              dig: 0,
+              sup: 0,
+              dev: 0,
+              days: {}
+            };
+          }
+          const m = byMonth[mKey];
+          m.points += Number(r.points) || 0;
+          if (!m.days[r.date]) m.days[r.date] = 0;
+
+          if (isConferido(r)) {
+            m.conf += 1;
+            m.days[r.date] += 1;
+          } else if (isDigitado(r)) {
+            m.dig += 1;
+          } else if (isSupervisao(r)) {
+            m.sup += 1;
+          } else if (isDevolvido(r)) {
+            m.dev += 1;
+          }
+        });
+
+        const entries = Object.entries(byMonth).sort((a, b) => b[0].localeCompare(a[0]));
+        $('totalMonthsBadge').textContent = `${entries.length} ${entries.length === 1 ? 'mês' : 'meses'}`;
+
+        const container = $('monthlyPerformanceList');
+        if (!entries.length) {
+          container.innerHTML = `
+            <div class="kp-subcard p-6 text-center md:col-span-2">
+              <p class="text-sm font-bold">Nenhum mês registrado ainda</p>
+              <p class="text-xs mt-1" style="color: var(--text-secondary);">
+                Assim que você registrar processos ou importar um backup, o comparativo mensal aparecerá aqui.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const maxXP = Math.max(...entries.map(([, v]) => v.points), 1);
+
+        container.innerHTML = entries.map(([mKey, stats]) => {
+          const daysWorked = Object.keys(stats.days).length;
+          const goalDays = Object.values(stats.days).filter((c) => c >= dailyGoal).length;
+          const avgXP = daysWorked ? Math.round(stats.points / daysWorked) : 0;
+          const pct = Math.max(6, Math.round((stats.points / maxXP) * 100));
+          const isSelected = mKey === selectedMonthKey;
+
+          return `
+            <button
+              type="button"
+              class="month-perf-item p-4 text-left w-full flex flex-col gap-3 ${isSelected ? 'active' : ''}"
+              data-select-month="${mKey}"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm sm:text-base font-black capitalize leading-tight">
+                    ${formatMonthName(mKey)}
+                  </div>
+                  <div class="text-[11px] font-semibold mt-0.5 tabular" style="color: var(--text-secondary);">
+                    ${daysWorked} ${daysWorked === 1 ? 'dia trabalhado' : 'dias trabalhados'} &bull; Média ${avgXP} XP/dia
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-lg sm:text-xl font-black text-brand tabular leading-none">
+                    ${stats.points} <span class="text-xs">XP</span>
+                  </div>
+                  ${goalDays > 0 ? `<div class="text-[11px] font-extrabold mt-1 tabular">🏆 ${goalDays} ${goalDays === 1 ? 'meta' : 'metas'}</div>` : ''}
+                </div>
+              </div>
+
+              <!-- Barra proporcional de XP -->
+              <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+                <div class="h-full rounded-full bg-brand" style="width: ${pct}%;"></div>
+              </div>
+
+              <!-- Contadores do Mês -->
+              <div class="grid grid-cols-4 gap-1.5 text-center text-[11px] font-bold tabular">
+                <div class="py-1.5 px-1 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+                  <span class="block text-brand font-black">${stats.conf}</span>
+                  <span class="text-[9px] uppercase" style="color: var(--text-muted);">Conf.</span>
+                </div>
+                <div class="py-1.5 px-1 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+                  <span class="block font-black">${stats.dig}</span>
+                  <span class="text-[9px] uppercase" style="color: var(--text-muted);">Dig.</span>
+                </div>
+                <div class="py-1.5 px-1 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+                  <span class="block font-black">${stats.sup}</span>
+                  <span class="text-[9px] uppercase" style="color: var(--text-muted);">Sup.</span>
+                </div>
+                <div class="py-1.5 px-1 rounded-xl" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">
+                  <span class="block font-black">${stats.dev}</span>
+                  <span class="text-[9px] uppercase" style="color: var(--text-muted);">Dev.</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-select-month]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const targetMonth = e.currentTarget.dataset.selectMonth;
+            $('monthPicker').value = targetMonth;
+            renderAll();
+            $('monthlySummaryCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+      }
+
+      function renderHistory() {
+        const undoBtn = $('undoBtn');
+        undoBtn.disabled = !records.length;
+        undoBtn.style.opacity = records.length ? '1' : '0.45';
+        undoBtn.style.pointerEvents = records.length ? 'auto' : 'none';
+
+        const filtered = records.filter((r) => {
+          if (historyFilter === 'conferido') return isConferido(r);
+          if (historyFilter === 'digitado') return isDigitado(r);
+          if (historyFilter === 'supervisao') return isSupervisao(r);
+          if (historyFilter === 'devolvido') return isDevolvido(r);
+          return true;
+        });
+
+        if (!filtered.length) {
+          $('historyList').innerHTML = `
+            <div class="kp-subcard p-5 text-center">
+              <p class="text-xs sm:text-sm font-bold" style="color: var(--text-secondary);">
+                ${records.length ? 'Nenhum lançamento nesta categoria.' : 'Nenhum lançamento registrado ainda.'}
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const latest = filtered.slice(-20).reverse();
+
+        $('historyList').innerHTML = `
+          <div class="space-y-2">
+            ${latest.map((r) => {
+              let categoryBadge = '';
+              if (isDevolvido(r)) {
+                categoryBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wide" style="background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-subtle);">Devolvido</span>`;
+              } else if (isSupervisao(r)) {
+                categoryBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wide" style="background: var(--bg-card); color: var(--brand); border: 1px solid var(--brand-border);">Supervisão</span>`;
+              } else if (isDigitado(r)) {
+                categoryBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wide" style="background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-subtle);">Só XP</span>`;
+              } else {
+                categoryBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wide" style="background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border);">+1 conf.</span>`;
+              }
+
+              const serviceBadge = r.serviceLabel
+                ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-subtle);">${r.serviceLabel}</span>`
+                : '';
+
+              const otherBadge = r.other
+                ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wide" style="background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-border);">Outro Estado</span>`
+                : '';
+
+              return `
+                <div class="kp-subcard px-3.5 py-3 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs sm:text-sm font-extrabold truncate">${r.name}</span>
+                      ${categoryBadge}
+                      ${serviceBadge}
+                      ${otherBadge}
+                    </div>
+                    <div class="text-[11px] font-semibold mt-0.5 tabular" style="color: var(--text-muted);">
+                      ${formatDateBR(r.date)} &bull; ${r.time || '--:--'}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="text-sm sm:text-base font-black tabular whitespace-nowrap ${r.points > 0 ? 'text-brand' : ''}" style="${r.points === 0 ? 'color: var(--text-muted);' : ''}">
+                      ${r.points > 0 ? `+${r.points} XP` : '0 XP'}
+                    </span>
+                    <button
+                      type="button"
+                      class="w-7 h-7 rounded-lg flex items-center justify-center opacity-55 hover:opacity-100 transition-opacity cursor-pointer"
+                      style="background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-subtle);"
+                      title="Remover este lançamento"
+                      aria-label="Remover lançamento"
+                      data-delete-id="${r.id}"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        $('historyList').querySelectorAll('button[data-delete-id]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            removeRecordById(e.currentTarget.dataset.deleteId);
+          });
+        });
+      }
+
+      // ======================================================================
+      // 14. INICIALIZAÇÃO E EVENTOS
+      // ======================================================================
+      function init() {
+        applyTheme(currentTheme);
+        renderSoundIcon();
+        $('monthPicker').value = getCurrentMonthKey();
+
+        // Tema e Som
+        $('themeToggle').addEventListener('click', () => {
+          applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+        $('soundToggle').addEventListener('click', () => {
+          soundEnabled = !soundEnabled;
+          savePreference(SOUND_KEY, soundEnabled ? 'on' : 'off');
+          renderSoundIcon();
+          showToast(soundEnabled ? 'Efeitos sonoros ativados' : 'Efeitos sonoros silenciados');
+        });
+
+        // Edição inline da meta diária
+        $('editGoalBtn').addEventListener('click', () => {
+          $('goalInput').value = dailyGoal;
+          $('editGoalBtn').classList.add('hidden');
+          $('goalEditor').classList.remove('hidden');
+          $('goalEditor').classList.add('flex');
+          $('goalInput').focus();
+          $('goalInput').select();
+        });
+
+        const commitGoal = () => {
+          const parsed = parseInt($('goalInput').value, 10);
+          if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 999) {
+            saveGoal(parsed);
+            showToast(`Meta diária atualizada para ${dailyGoal} conferidos.`);
+          }
+          $('goalEditor').classList.add('hidden');
+          $('goalEditor').classList.remove('flex');
+          $('editGoalBtn').classList.remove('hidden');
+          renderAll();
+        };
+
+        $('saveGoalBtn').addEventListener('click', commitGoal);
+        $('goalInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') commitGoal();
+          if (e.key === 'Escape') {
+            $('goalEditor').classList.add('hidden');
+            $('goalEditor').classList.remove('flex');
+            $('editGoalBtn').classList.remove('hidden');
+          }
+        });
+
+        // Botões de Processo Digitado, Supervisão e Devolvido
+        $('btnDigitadoNormal').addEventListener('click', (e) => addDigitado(false, e.currentTarget));
+        $('btnDigitadoOutro').addEventListener('click', (e) => addDigitado(true, e.currentTarget));
+        $('btnSupervisao').addEventListener('click', (e) => addSupervisao(e.currentTarget));
+        $('btnDevolvido').addEventListener('click', (e) => addDevolvido(e.currentTarget));
+
+        // Botões do Cabeçalho e Modal Upload / Backup
+        $('copySummaryBtn').addEventListener('click', copyDailySummary);
+        $('openDataModalBtn').addEventListener('click', openDataModal);
+        $('closeDataModalBtn').addEventListener('click', closeDataModal);
+        $('dataModal').addEventListener('click', (e) => {
+          if (e.target === $('dataModal')) closeDataModal();
+        });
+
+        // Drag & Drop e Clique na DropZone
+        const dropZone = $('dropZone');
+        const fileInput = $('importJsonInput');
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => {
+          dropZone.classList.remove('drag-over');
+        });
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('drag-over');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleImportJsonFile(file);
+        });
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleImportJsonFile(file);
+          e.target.value = '';
+        });
+
+        $('exportJsonBtn').addEventListener('click', exportBackupJson);
+        $('exportCsvBtn').addEventListener('click', exportMonthCsv);
+        $('restoreSnapshotBtn').addEventListener('click', restoreFullHistoryBackup);
+
+        // Modal de Confirmação Personalizado
+        $('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+        $('confirmOkBtn').addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirmModal();
+          if (typeof cb === 'function') cb();
+        });
+        $('confirmModal').addEventListener('click', (e) => {
+          if (e.target === $('confirmModal')) closeConfirmModal();
+        });
+
+        // Filtros dos Últimos Lançamentos
+        $('historyFilters').querySelectorAll('button[data-filter]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            historyFilter = e.currentTarget.dataset.filter;
+            $('historyFilters').querySelectorAll('button[data-filter]').forEach((b) => {
+              b.classList.toggle('active', b.dataset.filter === historyFilter);
+            });
+            renderHistory();
+          });
+        });
+
+        // Atalho de teclado Ctrl+Z para desfazer o último lançamento
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea') return;
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+            e.preventDefault();
+            undoLastRecord();
+          }
+        });
+
+        // Modal Comemorativo
+        $('closeCelebrationBtn').addEventListener('click', hideCelebrationModal);
+        $('celebrationModal').addEventListener('click', (e) => {
+          if (e.target === $('celebrationModal')) hideCelebrationModal();
+        });
+
+        // Mês e Desfazer
+        $('monthPicker').addEventListener('change', renderAll);
+        $('undoBtn').addEventListener('click', undoLastRecord);
+
+        renderConferenciaCards();
+        renderDigitadoServices();
+        renderAll();
+      }
+
+      init();
+    })();
   </script>
 </body>
 </html>
